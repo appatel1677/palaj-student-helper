@@ -99,7 +99,7 @@ def load_syllabus():
     if _SYLLABUS_CACHE is not None:
         return _SYLLABUS_CACHE
     if os.path.exists("diksha_syllabus.json"):
-        with open("diksha_syllabus.json", "r", encoding="utf-8") as f:
+        with open("diksha_syllabus.json", "r", encoding="utf-8-sig") as f:
             _SYLLABUS_CACHE = json.load(f)
             return _SYLLABUS_CACHE
     _SYLLABUS_CACHE = {}
