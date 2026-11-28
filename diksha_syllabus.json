@@ -1,320 +1,320 @@
-{
-  "ધોરણ 8": {
+﻿{
+  "àª§à«‹àª°àª£ 8": {
     "subjects": {
-      "📐 ગણિત (Mathematics)": {
-        "icon": "📐",
+      "ðŸ“ àª—àª£àª¿àª¤ (Mathematics)": {
+        "icon": "ðŸ“",
         "code": "math",
         "local_pdfs": [
-          "textbook/std8/Std-8_Maths_Gujarati_Medium.pdf"
+          "textbook/Std-8_Maths_Gujarati_Medium.pdf"
         ]
       },
-      "🔬 વિજ્ઞાન (Science)": {
-        "icon": "🔬",
+      "ðŸ”¬ àªµàª¿àªœà«àªžàª¾àª¨ (Science)": {
+        "icon": "ðŸ”¬",
         "code": "science",
         "local_pdfs": [
-          "textbook/std8/Std-8_Science_Gujarati_Medium.pdf"
+          "textbook/Std-8_Science_Gujarati_Medium.pdf"
         ]
       },
-      "🌍 સામાજિક વિજ્ઞાન (Social Science)": {
-        "icon": "🌍",
+      "ðŸŒ àª¸àª¾àª®àª¾àªœàª¿àª• àªµàª¿àªœà«àªžàª¾àª¨ (Social Science)": {
+        "icon": "ðŸŒ",
         "code": "social_science",
         "local_pdfs": [
-          "textbook/std8/Std-8 Social Science GujaratiMedium.pdf"
+          "textbook/Std-8 Social Science GujaratiMedium.pdf"
         ]
       },
-      "📖 ગુજરાતી (Gujarati)": {
-        "icon": "📖",
+      "ðŸ“– àª—à«àªœàª°àª¾àª¤à«€ (Gujarati)": {
+        "icon": "ðŸ“–",
         "code": "gujarati",
         "local_pdfs": [
-          "textbook/std8/Std-8_GUJARATI_FIRSTLanguage.pdf"
+          "textbook/Std-8_GUJARATI_FIRSTLanguage.pdf"
         ]
       },
-      "🔤 અંગ્રેજી (English)": {
-        "icon": "🔤",
+      "ðŸ”¤ àª…àª‚àª—à«àª°à«‡àªœà«€ (English)": {
+        "icon": "ðŸ”¤",
         "code": "english",
         "local_pdfs": [
-          "textbook/std8/Std-8 English Second Language 1St Sem.pdf"
+          "textbook/Std-8 English Second Language 1St Sem.pdf"
         ]
       },
-      "🇮🇳 હિન્દી (Hindi)": {
-        "icon": "🇮🇳",
+      "ðŸ‡®ðŸ‡³ àª¹àª¿àª¨à«àª¦à«€ (Hindi)": {
+        "icon": "ðŸ‡®ðŸ‡³",
         "code": "hindi",
         "local_pdfs": [
-          "textbook/std8/Std-8_Hindi Second Language_1st SEM.pdf"
+          "textbook/Std-8_Hindi Second Language_1st SEM.pdf"
         ]
       },
-      "🕉️ સંસ્કૃત (Sanskrit)": {
-        "icon": "🕉️",
+      "ðŸ•‰ï¸ àª¸àª‚àª¸à«àª•à«ƒàª¤ (Sanskrit)": {
+        "icon": "ðŸ•‰ï¸",
         "code": "sanskrit",
         "local_pdfs": [
-          "textbook/std8/Std-8_Sanskrit.pdf"
+          "textbook/Std-8_Sanskrit.pdf"
         ]
       },
-      "🧮 વૈદિક ગણિત (Vedic Maths)": {
-        "icon": "🧮",
+      "ðŸ§® àªµà«ˆàª¦àª¿àª• àª—àª£àª¿àª¤ (Vedic Maths)": {
+        "icon": "ðŸ§®",
         "code": "vedic_math",
         "local_pdfs": [
-          "textbook/std8/Std-8_વૈદિક ગણિત.pdf"
+          "textbook/Std-8_àªµà«ˆàª¦àª¿àª• àª—àª£àª¿àª¤.pdf"
         ]
       },
-      "🎨 સર્વાંગી શિક્ષણ (Allround Education)": {
-        "icon": "🎨",
+      "ðŸŽ¨ àª¸àª°à«àªµàª¾àª‚àª—à«€ àª¶àª¿àª•à«àª·àª£ (Allround Education)": {
+        "icon": "ðŸŽ¨",
         "code": "allround",
         "local_pdfs": [
-          "textbook/std8/STD_8_Sarvangi_Shikshan.pdf"
+          "textbook/STD_8_Sarvangi_Shikshan.pdf"
         ]
       }
     }
   },
-  "ધોરણ 7": {
+  "àª§à«‹àª°àª£ 7": {
     "subjects": {
-      "📐 ગણિત (Mathematics)": {
-        "icon": "📐",
+      "ðŸ“ àª—àª£àª¿àª¤ (Mathematics)": {
+        "icon": "ðŸ“",
         "code": "math",
         "local_pdfs": [
-          "textbook/std7/Std-7_Maths_Gujaratimedium.pdf"
+          "textbook/Std-7_Maths_Gujaratimedium.pdf"
         ]
       },
-      "🔬 વિજ્ઞાન (Science)": {
-        "icon": "🔬",
+      "ðŸ”¬ àªµàª¿àªœà«àªžàª¾àª¨ (Science)": {
+        "icon": "ðŸ”¬",
         "code": "science",
         "local_pdfs": [
-          "textbook/std7/Std 7 Science_Gujarati Medium.pdf"
+          "textbook/Std 7 Science_Gujarati Medium.pdf"
         ]
       },
-      "🌍 સામાજિક વિજ્ઞાન (Social Science)": {
-        "icon": "🌍",
+      "ðŸŒ àª¸àª¾àª®àª¾àªœàª¿àª• àªµàª¿àªœà«àªžàª¾àª¨ (Social Science)": {
+        "icon": "ðŸŒ",
         "code": "social_science",
         "local_pdfs": [
-          "textbook/std7/Std-7 Social_Science GujaratiMedium.pdf"
+          "textbook/Std-7 Social_Science GujaratiMedium.pdf"
         ]
       },
-      "📖 ગુજરાતી (Gujarati)": {
-        "icon": "📖",
+      "ðŸ“– àª—à«àªœàª°àª¾àª¤à«€ (Gujarati)": {
+        "icon": "ðŸ“–",
         "code": "gujarati",
         "local_pdfs": [
-          "textbook/std7/Std-7 Gujarati First Language.pdf"
+          "textbook/Std-7 Gujarati First Language.pdf"
         ]
       },
-      "🔤 અંગ્રેજી (English)": {
-        "icon": "🔤",
+      "ðŸ”¤ àª…àª‚àª—à«àª°à«‡àªœà«€ (English)": {
+        "icon": "ðŸ”¤",
         "code": "english",
         "local_pdfs": [
-          "textbook/std7/STD_7_English_SL.pdf"
+          "textbook/STD_7_English_SL.pdf"
         ]
       },
-      "🇮🇳 હિન્દી (Hindi)": {
-        "icon": "🇮🇳",
+      "ðŸ‡®ðŸ‡³ àª¹àª¿àª¨à«àª¦à«€ (Hindi)": {
+        "icon": "ðŸ‡®ðŸ‡³",
         "code": "hindi",
         "local_pdfs": [
-          "textbook/std7/Std-7 Hindi Second language First Sem.pdf"
+          "textbook/Std-7 Hindi Second language First Sem.pdf"
         ]
       },
-      "🕉️ સંસ્કૃત (Sanskrit)": {
-        "icon": "🕉️",
+      "ðŸ•‰ï¸ àª¸àª‚àª¸à«àª•à«ƒàª¤ (Sanskrit)": {
+        "icon": "ðŸ•‰ï¸",
         "code": "sanskrit",
         "local_pdfs": [
-          "textbook/std7/Std-7_Sanskrut_Sem-1-Med-Gujarati.pdf",
-          "textbook/std7/Std-7_Sanskrut_Sem-II_Med-Gujarati.pdf"
+          "textbook/Std-7_Sanskrut_Sem-1-Med-Gujarati.pdf",
+          "textbook/Std-7_Sanskrut_Sem-II_Med-Gujarati.pdf"
         ]
       },
-      "🧮 વૈદિક ગણિત (Vedic Maths)": {
-        "icon": "🧮",
+      "ðŸ§® àªµà«ˆàª¦àª¿àª• àª—àª£àª¿àª¤ (Vedic Maths)": {
+        "icon": "ðŸ§®",
         "code": "vedic_math",
         "local_pdfs": [
-          "textbook/std7/Std-7_વૈદિક ગણિત.pdf"
+          "textbook/Std-7_àªµà«ˆàª¦àª¿àª• àª—àª£àª¿àª¤.pdf"
         ]
       },
-      "🎨 સર્વાંગી શિક્ષણ (Allround Education)": {
-        "icon": "🎨",
+      "ðŸŽ¨ àª¸àª°à«àªµàª¾àª‚àª—à«€ àª¶àª¿àª•à«àª·àª£ (Allround Education)": {
+        "icon": "ðŸŽ¨",
         "code": "allround",
         "local_pdfs": [
-          "textbook/std7/Std-7_Sarvangi_Shikshan_Gujaratimedium.pdf"
+          "textbook/Std-7_Sarvangi_Shikshan_Gujaratimedium.pdf"
         ]
       }
     }
   },
-  "ધોરણ 6": {
+  "àª§à«‹àª°àª£ 6": {
     "subjects": {
-      "📐 ગણિત (Mathematics)": {
-        "icon": "📐",
+      "ðŸ“ àª—àª£àª¿àª¤ (Mathematics)": {
+        "icon": "ðŸ“",
         "code": "math",
         "local_pdfs": [
-          "textbook/std6/Std-6_Maths GujaratiMedium.pdf"
+          "textbook/Std-6_Maths GujaratiMedium.pdf"
         ]
       },
-      "🔬 વિજ્ઞાન (Science)": {
-        "icon": "🔬",
+      "ðŸ”¬ àªµàª¿àªœà«àªžàª¾àª¨ (Science)": {
+        "icon": "ðŸ”¬",
         "code": "science",
         "local_pdfs": [
-          "textbook/std6/STD_6_Science_GujaratiMedium.pdf"
+          "textbook/STD_6_Science_GujaratiMedium.pdf"
         ]
       },
-      "🌍 સામાજિક વિજ્ઞાન (Social Science)": {
-        "icon": "🌍",
+      "ðŸŒ àª¸àª¾àª®àª¾àªœàª¿àª• àªµàª¿àªœà«àªžàª¾àª¨ (Social Science)": {
+        "icon": "ðŸŒ",
         "code": "social_science",
         "local_pdfs": [
-          "textbook/std6/STD_6_Social Science_GujaratiMedium.pdf"
+          "textbook/STD_6_Social Science_GujaratiMedium.pdf"
         ]
       },
-      "📖 ગુજરાતી (Gujarati)": {
-        "icon": "📖",
+      "ðŸ“– àª—à«àªœàª°àª¾àª¤à«€ (Gujarati)": {
+        "icon": "ðŸ“–",
         "code": "gujarati",
         "local_pdfs": [
-          "textbook/std6/Std-6_Palash_GujaratiMedium.pdf"
+          "textbook/Std-6_Palash_GujaratiMedium.pdf"
         ]
       },
-      "🔤 અંગ્રેજી (English)": {
-        "icon": "🔤",
+      "ðŸ”¤ àª…àª‚àª—à«àª°à«‡àªœà«€ (English)": {
+        "icon": "ðŸ”¤",
         "code": "english",
         "local_pdfs": [
-          "textbook/std6/Std-6_English_SecondLanguage.pdf"
+          "textbook/Std-6_English_SecondLanguage.pdf"
         ]
       },
-      "🇮🇳 હિન્દી (Hindi)": {
-        "icon": "🇮🇳",
+      "ðŸ‡®ðŸ‡³ àª¹àª¿àª¨à«àª¦à«€ (Hindi)": {
+        "icon": "ðŸ‡®ðŸ‡³",
         "code": "hindi",
         "local_pdfs": [
-          "textbook/std6/Std-6_Hindi_Second Language-2nd SEM.pdf",
-          "textbook/std6/Std-6_Hindi_Second lang_first sem.pdf"
+          "textbook/Std-6_Hindi_Second Language-2nd SEM.pdf",
+          "textbook/Std-6_Hindi_Second lang_first sem.pdf"
         ]
       },
-      "🕉️ સંસ્કૃત (Sanskrit)": {
-        "icon": "🕉️",
+      "ðŸ•‰ï¸ àª¸àª‚àª¸à«àª•à«ƒàª¤ (Sanskrit)": {
+        "icon": "ðŸ•‰ï¸",
         "code": "sanskrit",
         "local_pdfs": [
-          "textbook/std6/Std 6 Sanskrit_1St SEM.pdf",
-          "textbook/std6/Std 6 Sanskrit_2nd SEM.pdf"
+          "textbook/Std 6 Sanskrit_1St SEM.pdf",
+          "textbook/Std 6 Sanskrit_2nd SEM.pdf"
         ]
       },
-      "🧮 વૈદિક ગણિત (Vedic Maths)": {
-        "icon": "🧮",
+      "ðŸ§® àªµà«ˆàª¦àª¿àª• àª—àª£àª¿àª¤ (Vedic Maths)": {
+        "icon": "ðŸ§®",
         "code": "vedic_math",
         "local_pdfs": [
-          "textbook/std6/Std-6_વૈદિક ગણિત.pdf"
+          "textbook/Std-6_àªµà«ˆàª¦àª¿àª• àª—àª£àª¿àª¤.pdf"
         ]
       },
-      "🎨 સર્વાંગી શિક્ષણ (Allround Education)": {
-        "icon": "🎨",
+      "ðŸŽ¨ àª¸àª°à«àªµàª¾àª‚àª—à«€ àª¶àª¿àª•à«àª·àª£ (Allround Education)": {
+        "icon": "ðŸŽ¨",
         "code": "allround",
         "local_pdfs": [
-          "textbook/std6/Std-6 to 8 ભગવદ્ ગીતા ગુજરાતી માધ્યમ (1).pdf",
-          "textbook/std6/Std-6 to 8 ભગવદ્ ગીતા ગુજરાતી માધ્યમ (2).pdf",
-          "textbook/std6/Std-6_Sarvangi Shikshan_GujaratiMedium.pdf"
+          "textbook/Std-6 to 8 àª­àª—àªµàª¦à« àª—à«€àª¤àª¾ àª—à«àªœàª°àª¾àª¤à«€ àª®àª¾àª§à«àª¯àª® (1).pdf",
+          "textbook/Std-6 to 8 àª­àª—àªµàª¦à« àª—à«€àª¤àª¾ àª—à«àªœàª°àª¾àª¤à«€ àª®àª¾àª§à«àª¯àª® (2).pdf",
+          "textbook/Std-6_Sarvangi Shikshan_GujaratiMedium.pdf"
         ]
       }
     }
   },
-  "ધોરણ 5": {
+  "àª§à«‹àª°àª£ 5": {
     "subjects": {
-      "📐 ગણિત (Mathematics)": {
-        "icon": "📐",
+      "ðŸ“ àª—àª£àª¿àª¤ (Mathematics)": {
+        "icon": "ðŸ“",
         "code": "math",
         "local_pdfs": [
-          "textbook/std5/Std-5 Maths Gujarati Medium.pdf"
+          "textbook/Std-5 Maths Gujarati Medium.pdf"
         ]
       },
-      "🌿 પર્યાવરણ (આસપાસ)": {
-        "icon": "🌿",
+      "ðŸŒ¿ àªªàª°à«àª¯àª¾àªµàª°àª£ (àª†àª¸àªªàª¾àª¸)": {
+        "icon": "ðŸŒ¿",
         "code": "environment",
         "local_pdfs": [
-          "textbook/std5/GSEB-Class-5-EVS-Textbook-Gujarati-Medium.pdf"
+          "textbook/GSEB-Class-5-EVS-Textbook-Gujarati-Medium.pdf"
         ]
       },
-      "📖 ગુજરાતી (Gujarati)": {
-        "icon": "📖",
+      "ðŸ“– àª—à«àªœàª°àª¾àª¤à«€ (Gujarati)": {
+        "icon": "ðŸ“–",
         "code": "gujarati",
         "local_pdfs": [
-          "textbook/std5/Std-5 Kekarav Gujarati FirstLanguage.pdf"
+          "textbook/Std-5 Kekarav Gujarati FirstLanguage.pdf"
         ]
       },
-      "🔤 અંગ્રેજી (English)": {
-        "icon": "🔤",
+      "ðŸ”¤ àª…àª‚àª—à«àª°à«‡àªœà«€ (English)": {
+        "icon": "ðŸ”¤",
         "code": "english",
         "local_pdfs": [
-          "textbook/std5/Std-5 English Second Language.pdf"
+          "textbook/Std-5 English Second Language.pdf"
         ]
       },
-      "🇮🇳 હિન્દી (Hindi)": {
-        "icon": "🇮🇳",
+      "ðŸ‡®ðŸ‡³ àª¹àª¿àª¨à«àª¦à«€ (Hindi)": {
+        "icon": "ðŸ‡®ðŸ‡³",
         "code": "hindi",
         "local_pdfs": [
-          "textbook/std5/Std-5-Titali_Hindi_SecondLanguage.pdf"
+          "textbook/Std-5-Titali_Hindi_SecondLanguage.pdf"
         ]
       }
     }
   },
-  "ધોરણ 4": {
+  "àª§à«‹àª°àª£ 4": {
     "subjects": {
-      "📐 ગણિત (Mathematics)": {
-        "icon": "📐",
+      "ðŸ“ àª—àª£àª¿àª¤ (Mathematics)": {
+        "icon": "ðŸ“",
         "code": "math",
         "local_pdfs": [
-          "textbook/std4/Std-4_Maths Gujarati Medium.pdf"
+          "textbook/Std-4_Maths Gujarati Medium.pdf"
         ]
       },
-      "🌿 પર્યાવરણ (આસપાસ)": {
-        "icon": "🌿",
+      "ðŸŒ¿ àªªàª°à«àª¯àª¾àªµàª°àª£ (àª†àª¸àªªàª¾àª¸)": {
+        "icon": "ðŸŒ¿",
         "code": "environment",
         "local_pdfs": [
-          "textbook/std4/Std-4-Environment Gujarati Medium.pdf"
+          "textbook/Std-4-Environment Gujarati Medium.pdf"
         ]
       },
-      "📖 ગુજરાતી (Gujarati)": {
-        "icon": "📖",
+      "ðŸ“– àª—à«àªœàª°àª¾àª¤à«€ (Gujarati)": {
+        "icon": "ðŸ“–",
         "code": "gujarati",
         "local_pdfs": [
-          "textbook/std4/Std-4 Kuhu Gujarati First Lang.pdf"
+          "textbook/Std-4 Kuhu Gujarati First Lang.pdf"
         ]
       },
-      "🔤 અંગ્રેજી (English)": {
-        "icon": "🔤",
+      "ðŸ”¤ àª…àª‚àª—à«àª°à«‡àªœà«€ (English)": {
+        "icon": "ðŸ”¤",
         "code": "english",
         "local_pdfs": [
-          "textbook/std4/Std-4 English_Second Language.pdf"
+          "textbook/Std-4 English_Second Language.pdf"
         ]
       },
-      "🇮🇳 હિન્દી (Hindi)": {
-        "icon": "🇮🇳",
+      "ðŸ‡®ðŸ‡³ àª¹àª¿àª¨à«àª¦à«€ (Hindi)": {
+        "icon": "ðŸ‡®ðŸ‡³",
         "code": "hindi",
         "local_pdfs": [
-          "textbook/std4/Std-4 Hindi Second Language.pdf"
+          "textbook/Std-4 Hindi Second Language.pdf"
         ]
       }
     }
   },
-  "ધોરણ 3": {
+  "àª§à«‹àª°àª£ 3": {
     "subjects": {
-      "📐 ગણિત (Mathematics)": {
-        "icon": "📐",
+      "ðŸ“ àª—àª£àª¿àª¤ (Mathematics)": {
+        "icon": "ðŸ“",
         "code": "math",
         "local_pdfs": [
-          "textbook/std3/Std-3_Ganit Mela.pdf"
+          "textbook/Std-3_Ganit Mela.pdf"
         ]
       },
-      "🌿 પર્યાવરણ (આસપાસ)": {
-        "icon": "🌿",
+      "ðŸŒ¿ àªªàª°à«àª¯àª¾àªµàª°àª£ (àª†àª¸àªªàª¾àª¸)": {
+        "icon": "ðŸŒ¿",
         "code": "environment",
         "local_pdfs": [
-          "textbook/std3/Std-3_Environment Our Wonderful World.pdf"
+          "textbook/Std-3_Environment Our Wonderful World.pdf"
         ]
       },
-      "📖 ગુજરાતી (Gujarati)": {
-        "icon": "📖",
+      "ðŸ“– àª—à«àªœàª°àª¾àª¤à«€ (Gujarati)": {
+        "icon": "ðŸ“–",
         "code": "gujarati",
         "local_pdfs": [
-          "textbook/std3/Std-3 Kalshor GujaratiMedium.pdf"
+          "textbook/Std-3 Kalshor GujaratiMedium.pdf"
         ]
       },
-      "🔤 અંગ્રેજી (English)": {
-        "icon": "🔤",
+      "ðŸ”¤ àª…àª‚àª—à«àª°à«‡àªœà«€ (English)": {
+        "icon": "ðŸ”¤",
         "code": "english",
         "local_pdfs": [
-          "textbook/std3/Std-3_English_Second Lang.pdf"
+          "textbook/Std-3_English_Second Lang.pdf"
         ]
       },
-      "🇮🇳 હિન્દી (Hindi)": {
-        "icon": "🇮🇳",
+      "ðŸ‡®ðŸ‡³ àª¹àª¿àª¨à«àª¦à«€ (Hindi)": {
+        "icon": "ðŸ‡®ðŸ‡³",
         "code": "hindi",
         "local_pdfs": []
       }
