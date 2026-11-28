@@ -51,8 +51,8 @@ def auth_callback(username: str, password: str):
     ident = (username or "palaj@school.com").strip()
     return cl.User(identifier=ident, metadata={"role": "teacher"})
 
-# સૌથી વધુ ફ્રી લિમિટ ધરાવતા Lite મોડેલ્સ પ્રથમ રાખ્યા છે
-ACTIVE_MODELS = ["gemini-3.1-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash"]
+# Valid ane sauthi vadhu free limit dharavta models
+ACTIVE_MODELS = ["gemini-2.5-flash-lite", "gemini-2.0-flash-lite", "gemini-2.5-flash"]
 _CLIENT_CACHE = {}
 _KEY_MODELS_CACHE = {}
 _SYLLABUS_CACHE = None
@@ -67,7 +67,7 @@ def get_cached_client(api_key):
         _CLIENT_CACHE[api_key] = genai.Client(api_key=api_key)
     return _CLIENT_CACHE[api_key]
 
-def get_working_models_for_key(api_key, preferred_model="gemini-3.1-flash-lite"):
+def get_working_models_for_key(api_key, preferred_model="gemini-2.5-flash-lite"):
     cache_key = (api_key, preferred_model)
     if cache_key in _KEY_MODELS_CACHE:
         return _KEY_MODELS_CACHE[cache_key]
@@ -77,12 +77,11 @@ def get_working_models_for_key(api_key, preferred_model="gemini-3.1-flash-lite")
         for m in client.models.list():
             name = (getattr(m, "name", "") or "").replace("models/", "")
             low = name.lower()
-            if "gemini" in low and "flash" in low and not any(x in low for x in ("2.0", "1.5", "1.0", "image", "audio", "tts", "embedding", "live", "thinking", "robotics")):
+            if "gemini" in low and "flash" in low and not any(x in low for x in ("1.5", "1.0", "image", "audio", "tts", "embedding", "live", "thinking", "robotics")):
                 discovered.append(name)
     except Exception:
         pass
     base = discovered if discovered else list(ACTIVE_MODELS)
-    # Lite મોડેલ્સને પ્રાથમિકતા આપવા માટે સૉર્ટિંગ
     lite_first = [m for m in base if "lite" in m.lower()] + [m for m in base if "lite" not in m.lower()]
     ordered = list(dict.fromkeys(([preferred_model] if preferred_model in lite_first or not discovered else []) + lite_first))
     _KEY_MODELS_CACHE[cache_key] = ordered[:4]
@@ -120,7 +119,7 @@ _SUBJECT_LABELS = {
 }
 _EXPLICIT_SUBJECTS = {
     "social_science": ["સામાજિક વિજ્ઞાન", "સામાજિક", "social", "ઇતિહાસ", "ભૂગોળ", "નકશો", "નક્શો", "નકશા", "નકશાપૂર્તિ", "naksho", "naksha", "જિલ્લા", "તાલુકા", "ગુજરાત", "મગધ", "કિલ્લો", "કિલ્લા", "પ્રદેશ", "ઉદ્યોગ", "ખેત ઉત્પાદન", "પાક"],
-    "math": ["ગણિત", "math", "ભૂમિતિ", "અપૂર્ણાંક", "વર્તુળ", "ત્રિકોણ", "ચોરસ", "આલેખ", "alekh", "graph", "chart", "સ્તંભ", "રેખીય", "ક્ષેત્રફળ", "પરિમિતિ", "ઘનફળ", "ટકાવારી", "વ્યાજ"],
+    "math": ["ગણિત", "math", "ભૂમિતિ", "અપૂર્ણાંક", "વર્તુળ", "ત્રિકોણ", "ચોરસ", "લંબચોરસ", "આલેખ", "alekh", "graph", "chart", "સ્તંભ", "રેખીય", "ક્ષેત્રફળ", "પરિમિતિ", "ઘનફળ", "ટકાવારી", "વ્યાજ"],
     "science": ["વિજ્ઞાન", "science", "પ્રકાશસંશ્લેષણ", "કોષ", "વિદ્યુત", "ચુંબક", "પદાર્થ", "ઉષ્મા", "પ્રકાશ", "ધ્વનિ"],
     "environment": ["પર્યાવરણ", "આસપાસ", "evs"],
     "gujarati": ["ગુજરાતી", "gujarati", "કલશોર", "કેકારવ", "કુહૂ", "પલાશ"],
@@ -167,35 +166,15 @@ def resolve_grade_subject_and_pdfs(current_query, syllabus):
                         break
             if matched:
                 break
-    return grade, subject, matched[:1]
+    return grade, subject, matched[:2]
 
 # ==============================================================================
-# VECTOR SEARCH / EMBEDDING RAG ENGINE (Gemini Embedding 1 + Rate-Limit Safe)
+# ZERO-API FAST TEXTBOOK RAG ENGINE (Accurate Page Match + HD Vision)
 # ==============================================================================
-def _cosine_similarity(v1, v2):
-    if not v1 or not v2 or len(v1) != len(v2):
-        return 0.0
-    dot = sum(a * b for a, b in zip(v1, v2))
-    norm1 = math.sqrt(sum(a * a for a in v1))
-    norm2 = math.sqrt(sum(b * b for b in v2))
-    return dot / (norm1 * norm2) if (norm1 and norm2) else 0.0
+_STOP_WORDS = {"અને", "છે", "ના", "ની", "નું", "નો", "માં", "થી", "પર", "કે", "આ", "તે", "શું", "કયા", "કઈ", "કેવી", "રીતે", "આપો", "લખો", "સમજાવો", "વિશે", "ઉદાહરણ", "સાથે", "સૂત્ર", "what", "is", "the", "of", "in", "and", "to", "for", "with", "example", "formula"}
 
-def _get_query_embedding(query_text, api_keys):
-    for key in api_keys:
-        try:
-            client = get_cached_client(key)
-            res = client.models.embed_content(
-                model="gemini-embedding-001",
-                contents=query_text,
-            )
-            if res and res.embeddings:
-                return res.embeddings[0].values
-        except Exception:
-            continue
-    return None
-
-def _get_or_build_pdf_vector_index(pdf_path, api_keys):
-    """આખી PDF ના દરેક પાનાનું Embedding બનાવીને .rag_cache માં સેવ કરે છે."""
+def _get_or_build_pdf_local_index(pdf_path):
+    """કોઈપણ API કોલ વાપર્યા વગર 0.1 સેકન્ડમાં આખી PDF ના દરેક પાનાનું ટેક્સ્ટ ઇન્ડેક્સ બનાવે છે."""
     abspath = os.path.abspath(pdf_path)
     if not os.path.exists(abspath):
         return []
@@ -205,102 +184,58 @@ def _get_or_build_pdf_vector_index(pdf_path, api_keys):
     if cache_id in _PDF_INDEX_MEMORY:
         return _PDF_INDEX_MEMORY[cache_id]
 
-    cache_file = os.path.join(".rag_cache", f"{cache_id}.json")
-    if os.path.exists(cache_file):
-        try:
-            with open(cache_file, "r", encoding="utf-8") as f:
-                data = json.load(f)
-                _PDF_INDEX_MEMORY[cache_id] = data
-                return data
-        except Exception:
-            pass
-
-    pages_data = []
+    indexed_chunks = []
     try:
         with fitz.open(abspath) as doc:
             for idx in range(len(doc)):
                 txt = (doc[idx].get_text("text") or "").strip()
-                embed_txt = txt[:2000] if len(txt) > 20 else f"પાઠ્યપુસ્તક પાના નંબર {idx + 1}"
-                pages_data.append({"page_idx": idx, "text": txt[:2500], "embed_input": embed_txt})
-    except Exception:
-        return []
-
-    if not pages_data:
-        return []
-
-    indexed_chunks = []
-    batch_size = 25
-    for start in range(0, len(pages_data), batch_size):
-        batch = pages_data[start:start + batch_size]
-        texts_to_embed = [item["embed_input"] for item in batch]
-        embedded_ok = False
-        for key in api_keys:
-            try:
-                client = get_cached_client(key)
-                res = client.models.embed_content(
-                    model="gemini-embedding-001",
-                    contents=texts_to_embed,
-                )
-                if res and res.embeddings and len(res.embeddings) == len(batch):
-                    for item, emb in zip(batch, res.embeddings):
-                        indexed_chunks.append({
-                            "pdf_path": abspath,
-                            "page_idx": item["page_idx"],
-                            "text": item["text"],
-                            "embedding": emb.values,
-                        })
-                    embedded_ok = True
-                    # Rate limit (100 RPM) ન વટાવે તે માટે 1.5 સેકન્ડનો ગેપ
-                    time.sleep(1.5)
-                    break
-            except Exception:
-                continue
-        if not embedded_ok:
-            for rem_item in pages_data[start:]:
                 indexed_chunks.append({
                     "pdf_path": abspath,
-                    "page_idx": rem_item["page_idx"],
-                    "text": rem_item["text"],
-                    "embedding": [],
+                    "page_idx": idx,
+                    "text": txt[:3000],
                 })
-            break
-
-    try:
-        with open(cache_file, "w", encoding="utf-8") as f:
-            json.dump(indexed_chunks, f, ensure_ascii=False)
     except Exception:
-        pass
+        return []
 
     _PDF_INDEX_MEMORY[cache_id] = indexed_chunks
     return indexed_chunks
 
-def search_textbook_rag(query_text, pdf_paths, api_keys, top_k=3):
+def search_textbook_rag(query_text, pdf_paths, api_keys=None, top_k=3):
     """
-    Vector Search + Keyword Boost વડે આખા પુસ્તકમાંથી સૌથી વધુ બંધબેસતા top_k પાનાં શોધે છે,
-    અને તેના HD Vision Image Parts + Text Context આપે છે.
+    પાઠ્યપુસ્તકમાંથી પ્રશ્નને બંધબેસતા સૌથી સચોટ પાનાં શોધે છે (0 API Quota ખર્ચ),
+    અને તેના HD Vision Image Parts + Text Context આપે છે જેથી ગપ્પા ન વાગે.
     """
     if not pdf_paths:
         return [], ""
 
-    q_emb = _get_query_embedding(query_text, api_keys)
-    q_words = [w.lower() for w in re.findall(r"\w+", query_text) if len(w) > 2]
+    clean_q = (query_text or "").translate(_GUJ_DIGIT_MAP).lower()
+    raw_words = re.findall(r"[\w\u0A80-\u0AFF]+", clean_q)
+    q_words = [w for w in raw_words if len(w) >= 2 and w not in _STOP_WORDS]
+
+    # પાઠ નંબર શોધો (જેમ કે "પાઠ 5" અથવા "પ્રકરણ 3")
+    chapter_match = re.search(r"(?:પાઠ|પ્રકરણ|એકમ|chapter|unit)\s*[-:.]?\s*(\d+)", clean_q)
+    target_chap = chapter_match.group(1) if chapter_match else None
 
     scored_pages = []
     for pdf_p in pdf_paths:
-        chunks = _get_or_build_pdf_vector_index(pdf_p, api_keys)
+        chunks = _get_or_build_pdf_local_index(pdf_p)
         for ch in chunks:
-            vec_score = _cosine_similarity(q_emb, ch.get("embedding")) if (q_emb and ch.get("embedding")) else 0.0
-            txt_low = (ch.get("text") or "").lower()
-            kw_hits = sum(1 for w in q_words if w in txt_low)
-            kw_score = min(0.45, kw_hits * 0.10)
-            total_score = vec_score + kw_score
-            scored_pages.append((total_score, ch))
+            txt_low = (ch.get("text") or "").translate(_GUJ_DIGIT_MAP).lower()
+            if not txt_low:
+                continue
+            score = 0.0
+            for w in q_words:
+                cnt = txt_low.count(w)
+                if cnt > 0:
+                    # મુખ્ય શબ્દ જેટલી વાર આવે તે મુજબ સ્કોર, પરંતુ એક જ શબ્દના વધુ પડતા રિપીટેશનને મર્યાદિત રાખો
+                    score += 1.0 + min(1.5, (cnt - 1) * 0.3)
+            if target_chap and re.search(rf"(?:પાઠ|પ્રકરણ|એકમ)\s*[-:.]?\s*{target_chap}\b", txt_low):
+                score += 4.0
+            if score > 0:
+                scored_pages.append((score, ch))
 
     scored_pages.sort(key=lambda x: x[0], reverse=True)
-    top_chunks = [item[1] for item in scored_pages[:top_k] if item[0] > 0.08]
-
-    if not top_chunks and scored_pages:
-        top_chunks = [item[1] for item in scored_pages[:2]]
+    top_chunks = [item[1] for item in scored_pages[:top_k]]
 
     vision_parts = []
     rag_text_snippets = []
@@ -314,11 +249,11 @@ def search_textbook_rag(query_text, pdf_paths, api_keys, top_k=3):
                 opened_docs[p_path] = fitz.open(p_path)
             doc = opened_docs[p_path]
             if 0 <= p_idx < len(doc):
-                pix = doc[p_idx].get_pixmap(dpi=120, alpha=False)
-                img_bytes = pix.tobytes("jpeg", jpg_quality=78)
+                pix = doc[p_idx].get_pixmap(dpi=130, alpha=False)
+                img_bytes = pix.tobytes("jpeg", jpg_quality=80)
                 vision_parts.append(types.Part.from_bytes(data=img_bytes, mime_type="image/jpeg"))
                 book_name = os.path.basename(p_path)
-                rag_text_snippets.append(f"--- પુસ્તક: {book_name} (પાના નં. {p_idx + 1}) ---\n{ch.get('text', '')[:1200]}")
+                rag_text_snippets.append(f"=== પુસ્તક: {book_name} | પાના નંબર: {p_idx + 1} ===\n{ch.get('text', '')[:1600]}")
     finally:
         for d in opened_docs.values():
             try:
@@ -329,18 +264,8 @@ def search_textbook_rag(query_text, pdf_paths, api_keys, top_k=3):
     return vision_parts, "\n\n".join(rag_text_snippets)
 
 # ==============================================================================
-# TOOL ROUTING HELPERS (Math Solver & Web Search)
+# TOOL ROUTING HELPERS (Web Search only when needed)
 # ==============================================================================
-def needs_math_solver(text):
-    t = (text or "").translate(_GUJ_DIGIT_MAP).lower()
-    has_numbers = bool(re.search(r"\d", t))
-    math_words = (
-        "ગણતરી", "દાખલો", "દાખલા", "ક્ષેત્રફળ", "પરિમિતિ", "ઘનફળ", "સરવાળો", "બાદબાકી",
-        "ગુણાકાર", "ભાગાકાર", "ટકા", "વ્યાજ", "સમીકરણ", "વર્ગમૂળ", "લ.સા.અ", "ગુ.સા.અ",
-        "સરેરાશ", "ગુણોત્તર", "પ્રમાણ", "નફો", "ખોટ", "કિંમત", "area", "perimeter", "volume", "solve", "calculate"
-    )
-    return has_numbers and any(w in t for w in math_words)
-
 def needs_web_search(text, has_rag_context):
     t = (text or "").lower()
     gk_keywords = (
@@ -349,8 +274,6 @@ def needs_web_search(text, has_rag_context):
         "સમાચાર", "કરંટ", "current", "gk", "જનરલ નોલેજ", "શોધ કોણે કરી", "ક્યારે થયું", "રાજધાની", "ચલણ"
     )
     if any(k in t for k in gk_keywords):
-        return True
-    if not has_rag_context:
         return True
     return False
 
@@ -389,7 +312,7 @@ async def on_chat_start():
         cl.user_session.set("model_choice", settings["model_choice"])
 
     await cl.Message(
-        content="📚 **Standard 3 to 8 Smart AI Palaj Student Helper** (Vector RAG + Math Solver + Web Search) તૈયાર છે! નીચે પ્રશ્ન લખો, માઈક વડે બોલો અથવા ફોટો/PDF મોકલો.",
+        content="📚 **Standard 3 to 8 Smart AI Palaj Student Helper** (GCERT પાઠ્યપુસ્તક આધારિત) તૈયાર છે! નીચે પ્રશ્ન લખો, માઈક વડે બોલો અથવા ફોટો/PDF મોકલો.",
         actions=get_quick_actions()
     ).send()
 
@@ -503,33 +426,32 @@ async def process_teacher_query(clean_q: str, elements: list):
 
     recent_hist = "\n".join(f"{'વિદ્યાર્થી' if m['role']=='user' else 'શિક્ષક'}: {m['content']}" for m in messages[:-1][-3:])
 
-    # 1. VECTOR SEARCH / EMBEDDING RAG (પાઠ્યપુસ્તકમાંથી ચોક્કસ પાનાં શોધવા)
+    # 1. ZERO-API FAST TEXTBOOK RAG (પાઠ્યપુસ્તકમાંથી ચોક્કસ પાનાં શોધવા)
     book_page_parts, rag_text_context = [], ""
     if local_pdf_paths and not is_rojnishi_q and not is_map_q:
         book_page_parts, rag_text_context = await asyncio.to_thread(
             search_textbook_rag, clean_q, local_pdf_paths, api_keys, 3
         )
 
-    # 2. PYTHON MATH SOLVER & GOOGLE WEB SEARCH TOOLS CONFIG
+    # 2. WEB SEARCH TOOL (માત્ર કરંટ અફેર્સ / GK માટે)
     active_tools = []
     used_tool_tag = ""
-    if not is_rojnishi_q and not is_map_q and not is_graph_q:
-        if needs_math_solver(clean_q):
-            active_tools.append(types.Tool(code_execution=types.ToolCodeExecution()))
-            used_tool_tag = "🧮 *Python Math Solver (૧૦૦% સચોટ ગણતરી)*"
-        elif needs_web_search(clean_q, bool(book_page_parts)):
+    if not is_rojnishi_q and not is_map_q and not is_graph_q and not book_page_parts:
+        if needs_web_search(clean_q, False):
             active_tools.append(types.Tool(google_search=types.GoogleSearch()))
             used_tool_tag = "🌐 *Google Web Search (તાજી માહિતી)*"
 
-    gen_config = types.GenerateContentConfig(tools=active_tools) if active_tools else None
+    gen_config = types.GenerateContentConfig(tools=active_tools, temperature=0.2) if active_tools else types.GenerateContentConfig(temperature=0.2)
 
     img_task = asyncio.create_task(generate_clean_drawing_async(clean_q, api_keys, get_cached_client, get_working_models_for_key)) if is_drawing_q else None
 
     visual_instruction = ""
     if rag_text_context:
         visual_instruction += (
-            "\n**GCERT પાઠ્યપુસ્તક (Vector RAG) સંદર્ભ:**\n"
-            f"નીચે પાઠ્યપુસ્તકના સંબંધિત પાનાંઓની માહિતી અને ઈમેજ આપેલ છે. તેના આધારે સચોટ અને સરળ ગુજરાતીમાં જવાબ આપો:\n{rag_text_context}\n"
+            "\n**કડક સૂચના (ગપ્પા મારવા નહીં):**\n"
+            "નીચે GCERT પાઠ્યપુસ્તકના અસલી પાનાંઓની ઈમેજ અને ટેક્સ્ટ આપેલ છે. ફક્ત આ પાઠ્યપુસ્તકની માહિતીના આધારે જ ૧૦૦% સચોટ જવાબ આપો. "
+            "પોતાની રીતે ખોટી કે કાલ્પનિક માહિતી (ગપ્પા) બિલકુલ ઉમેરવી નહીં અને જવાબમાં સંબંધિત પાના નંબરનો ઉલ્લેખ કરવો:\n"
+            f"{rag_text_context}\n"
         )
     if is_graph_q:
         visual_instruction += (
@@ -560,7 +482,11 @@ async def process_teacher_query(clean_q: str, elements: list):
             "અને નીચે ગુજરાતીમાં ટૂંકી વિગત લખો કે દૈનિક આયોજનની Word ફાઈલ તૈયાર છે."
         )
 
-    sys_prompt = f"તમે ધોરણ 3 થી 8 ના વિદ્યાર્થીઓ અને શિક્ષકો માટેના ઝડપી અને નિષ્ણાત AI સહાયક છો. જવાબ શુદ્ધ ગુજરાતીમાં, ત્વરિત અને મુદ્દાસર આપો.{visual_instruction}"
+    sys_prompt = (
+        "તમે ધોરણ 3 થી 8 ના વિદ્યાર્થીઓ અને શિક્ષકો માટેના નિષ્ણાત AI સહાયક છો. "
+        "હંમેશા સાચો, તથ્યપૂર્ણ અને શુદ્ધ ગુજરાતીમાં મુદ્દાસર જવાબ આપો. કોઈપણ કાલ્પનિક માહિતી કે ગપ્પા મારવા નહીં."
+        f"{visual_instruction}"
+    )
     prompt_text = f"{sys_prompt}\n\n{recent_hist}\nપ્રશ્ન: {clean_q}"
 
     msg = cl.Message(content="")
@@ -594,7 +520,7 @@ async def process_teacher_query(clean_q: str, elements: list):
             except Exception as e:
                 last_err = e
                 if gen_config is not None and "tool" in str(e).lower():
-                    gen_config = None
+                    gen_config = types.GenerateContentConfig(temperature=0.2)
                     used_tool_tag = ""
                     continue
                 if any(x in str(e) for x in ("429", "RESOURCE_EXHAUSTED", "API_KEY_INVALID")):
@@ -650,7 +576,7 @@ async def process_teacher_query(clean_q: str, elements: list):
     elif book_page_parts:
         subj_name = _SUBJECT_LABELS.get(subject, subject or "પાઠ્યપુસ્તક")
         std_txt = f"ધોરણ {grade} | " if grade else ""
-        badge = f"📖 *{std_txt}{subj_name} (Vector RAG પાઠ્યપુસ્તક આધારિત)*\n\n"
+        badge = f"📖 *{std_txt}{subj_name} (GCERT પાઠ્યપુસ્તક આધારિત)*\n\n"
     elif used_tool_tag:
         badge = f"{used_tool_tag}\n\n"
 
