@@ -51,7 +51,6 @@ def auth_callback(username: str, password: str):
     ident = (username or "palaj@school.com").strip()
     return cl.User(identifier=ident, metadata={"role": "teacher"})
 
-# Valid ane sauthi vadhu free limit dharavta models
 ACTIVE_MODELS = ["gemini-2.5-flash-lite", "gemini-2.0-flash-lite", "gemini-2.5-flash"]
 _CLIENT_CACHE = {}
 _KEY_MODELS_CACHE = {}
@@ -122,7 +121,7 @@ _EXPLICIT_SUBJECTS = {
     "math": ["ગણિત", "math", "ભૂમિતિ", "અપૂર્ણાંક", "વર્તુળ", "ત્રિકોણ", "ચોરસ", "લંબચોરસ", "આલેખ", "alekh", "graph", "chart", "સ્તંભ", "રેખીય", "ક્ષેત્રફળ", "પરિમિતિ", "ઘનફળ", "ટકાવારી", "વ્યાજ"],
     "science": ["વિજ્ઞાન", "science", "પ્રકાશસંશ્લેષણ", "કોષ", "વિદ્યુત", "ચુંબક", "પદાર્થ", "ઉષ્મા", "પ્રકાશ", "ધ્વનિ"],
     "environment": ["પર્યાવરણ", "આસપાસ", "evs"],
-    "gujarati": ["ગુજરાતી", "gujarati", "કલશોર", "કેકારવ", "કુહૂ", "પલાશ"],
+    "gujarati": ["ગુજરાતી", "gujarati", "કલશોર", "કેકારવ", "કુહૂ", "પલાશ", "નામમાં શું છે"],
     "sanskrit": ["સંસ્કૃત", "sanskrit"],
     "english": ["અંગ્રેજી", "english"],
     "hindi": ["હિન્દી", "hindi"],
@@ -142,6 +141,41 @@ def extract_subject(text):
             return code
     return None
 
+# ==============================================================================
+# ROMAN GUJARATI -> GUJARATI SCRIPT CONVERTER (તાત્કાલિક અને સચોટ શોધ માટે)
+# ==============================================================================
+def normalize_query_to_gujarati(query_text, api_keys):
+    """જો પ્રશ્ન English અક્ષરો (Roman Gujarati) માં હોય તો તેને ગુજરાતી લિપિમાં ફેરવે છે."""
+    # જો પહેલેથી ગુજરાતી અક્ષરો હોય તો API call ન કરવો
+    if re.search(r"[\u0A80-\u0AFF]", query_text or ""):
+        return query_text
+    if not api_keys or len((query_text or "").strip()) < 3:
+        return query_text
+    for key in api_keys[:2]:
+        try:
+            client = get_cached_client(key)
+            res = client.models.generate_content(
+                model="gemini-2.5-flash-lite",
+                contents=f"Translate/Transliterate this Gujarati query written in English letters into pure Gujarati script (ફક્ત ગુજરાતી વાક્ય જ આપો, બીજું કંઈ નહીં): {query_text}",
+                config=types.GenerateContentConfig(temperature=0.0, max_output_tokens=100),
+            )
+            if res and res.text and re.search(r"[\u0A80-\u0AFF]", res.text):
+                return res.text.strip()
+        except Exception:
+            continue
+    return query_text
+
+def get_all_available_pdfs(syllabus):
+    """સિલેબસમાં રહેલી બધી ઉપલબ્ધ PDF ફાઈલોની યાદી આપે છે."""
+    all_pdfs = []
+    for _g_key, g_val in (syllabus or {}).items():
+        for _s_label, info in ((g_val or {}).get("subjects") or {}).items():
+            for p in info.get("local_pdfs") or []:
+                path = p.replace("\\", "/")
+                if os.path.exists(path) and path not in all_pdfs:
+                    all_pdfs.append(path)
+    return all_pdfs
+
 def resolve_grade_subject_and_pdfs(current_query, syllabus):
     grade, subject = extract_grade(current_query), extract_subject(current_query)
     matched = []
@@ -154,7 +188,7 @@ def resolve_grade_subject_and_pdfs(current_query, syllabus):
                         matched.append(path)
                 break
     elif subject and not grade:
-        for g_key in ["ધોરણ 7", "ધોરણ 6", "ધોરણ 8", "ધોરણ 5", "ધોરણ 4", "ધોરણ 3"]:
+        for g_key in ["ધોરણ 5", "ધોરણ 6", "ધોરણ 7", "ધોરણ 8", "ધોરણ 4", "ધોરણ 3"]:
             g_val = syllabus.get(g_key) or {}
             for _label, info in (g_val.get("subjects") or {}).items():
                 if info.get("code") == subject:
@@ -162,19 +196,24 @@ def resolve_grade_subject_and_pdfs(current_query, syllabus):
                         path = p.replace("\\", "/")
                         if os.path.exists(path) and path not in matched:
                             matched.append(path)
-                    if matched:
-                        break
-            if matched:
-                break
-    return grade, subject, matched[:2]
+    elif grade and not subject:
+        for _label, info in ((syllabus.get(f"ધોરણ {grade}") or {}).get("subjects", {})).items():
+            for p in info.get("local_pdfs") or []:
+                path = p.replace("\\", "/")
+                if os.path.exists(path) and path not in matched:
+                    matched.append(path)
+    else:
+        # જો ધોરણ કે વિષય કશું ન લખ્યું હોય તો બધી PDF માંથી પાઠનું નામ શોધવા માટે બધી PDF લો
+        matched = get_all_available_pdfs(syllabus)
+
+    return grade, subject, matched
 
 # ==============================================================================
-# ZERO-API FAST TEXTBOOK RAG ENGINE (Accurate Page Match + HD Vision)
+# ZERO-API FAST TEXTBOOK RAG ENGINE (Exact Phrase + Keyword Match + HD Vision)
 # ==============================================================================
-_STOP_WORDS = {"અને", "છે", "ના", "ની", "નું", "નો", "માં", "થી", "પર", "કે", "આ", "તે", "શું", "કયા", "કઈ", "કેવી", "રીતે", "આપો", "લખો", "સમજાવો", "વિશે", "ઉદાહરણ", "સાથે", "સૂત્ર", "what", "is", "the", "of", "in", "and", "to", "for", "with", "example", "formula"}
+_STOP_WORDS = {"અને", "છે", "ના", "ની", "નું", "નો", "માં", "થી", "પર", "કે", "આ", "તે", "શું", "કયા", "કઈ", "કેવી", "રીતે", "આપો", "લખો", "સમજાવો", "વિશે", "ઉદાહરણ", "સાથે", "સૂત્ર", "પાઠ", "બાળકો", "ને", "શીખવા", "જેવું", "what", "is", "the", "of", "in", "and", "to", "for", "with", "example", "formula"}
 
 def _get_or_build_pdf_local_index(pdf_path):
-    """કોઈપણ API કોલ વાપર્યા વગર 0.1 સેકન્ડમાં આખી PDF ના દરેક પાનાનું ટેક્સ્ટ ઇન્ડેક્સ બનાવે છે."""
     abspath = os.path.abspath(pdf_path)
     if not os.path.exists(abspath):
         return []
@@ -200,10 +239,10 @@ def _get_or_build_pdf_local_index(pdf_path):
     _PDF_INDEX_MEMORY[cache_id] = indexed_chunks
     return indexed_chunks
 
-def search_textbook_rag(query_text, pdf_paths, api_keys=None, top_k=3):
+def search_textbook_rag(query_text, pdf_paths, top_k=4):
     """
     પાઠ્યપુસ્તકમાંથી પ્રશ્નને બંધબેસતા સૌથી સચોટ પાનાં શોધે છે (0 API Quota ખર્ચ),
-    અને તેના HD Vision Image Parts + Text Context આપે છે જેથી ગપ્પા ન વાગે.
+    અને તેના HD Vision Image Parts + Text Context આપે છે.
     """
     if not pdf_paths:
         return [], ""
@@ -212,7 +251,13 @@ def search_textbook_rag(query_text, pdf_paths, api_keys=None, top_k=3):
     raw_words = re.findall(r"[\w\u0A80-\u0AFF]+", clean_q)
     q_words = [w for w in raw_words if len(w) >= 2 and w not in _STOP_WORDS]
 
-    # પાઠ નંબર શોધો (જેમ કે "પાઠ 5" અથવા "પ્રકરણ 3")
+    # 2 કે 3 શબ્દોના જોડકા (Phrase match - જેમ કે "નામમાં શું" અથવા "લંબચોરસની પરિમિતિ")
+    phrases = []
+    for i in range(len(raw_words) - 1):
+        ph = f"{raw_words[i]} {raw_words[i+1]}"
+        if len(ph) >= 5:
+            phrases.append(ph)
+
     chapter_match = re.search(r"(?:પાઠ|પ્રકરણ|એકમ|chapter|unit)\s*[-:.]?\s*(\d+)", clean_q)
     target_chap = chapter_match.group(1) if chapter_match else None
 
@@ -220,18 +265,23 @@ def search_textbook_rag(query_text, pdf_paths, api_keys=None, top_k=3):
     for pdf_p in pdf_paths:
         chunks = _get_or_build_pdf_local_index(pdf_p)
         for ch in chunks:
+            # પહેલા 3 પાનાં (અનુક્રમણિકા / પ્રસ્તાવના) ને ઓછો સ્કોર આપો જેથી ખરો પાઠ પકડાય
+            if ch["page_idx"] < 3:
+                continue
             txt_low = (ch.get("text") or "").translate(_GUJ_DIGIT_MAP).lower()
             if not txt_low:
                 continue
             score = 0.0
+            for ph in phrases:
+                if ph in txt_low:
+                    score += 5.0  # આખો શબ્દસમૂહ મળે તો મોટો બોનસ
             for w in q_words:
                 cnt = txt_low.count(w)
                 if cnt > 0:
-                    # મુખ્ય શબ્દ જેટલી વાર આવે તે મુજબ સ્કોર, પરંતુ એક જ શબ્દના વધુ પડતા રિપીટેશનને મર્યાદિત રાખો
                     score += 1.0 + min(1.5, (cnt - 1) * 0.3)
             if target_chap and re.search(rf"(?:પાઠ|પ્રકરણ|એકમ)\s*[-:.]?\s*{target_chap}\b", txt_low):
                 score += 4.0
-            if score > 0:
+            if score >= 2.0:
                 scored_pages.append((score, ch))
 
     scored_pages.sort(key=lambda x: x[0], reverse=True)
@@ -253,7 +303,7 @@ def search_textbook_rag(query_text, pdf_paths, api_keys=None, top_k=3):
                 img_bytes = pix.tobytes("jpeg", jpg_quality=80)
                 vision_parts.append(types.Part.from_bytes(data=img_bytes, mime_type="image/jpeg"))
                 book_name = os.path.basename(p_path)
-                rag_text_snippets.append(f"=== પુસ્તક: {book_name} | પાના નંબર: {p_idx + 1} ===\n{ch.get('text', '')[:1600]}")
+                rag_text_snippets.append(f"=== પુસ્તક: {book_name} | પાના નંબર: {p_idx + 1} ===\n{ch.get('text', '')[:1800]}")
     finally:
         for d in opened_docs.values():
             try:
@@ -264,18 +314,16 @@ def search_textbook_rag(query_text, pdf_paths, api_keys=None, top_k=3):
     return vision_parts, "\n\n".join(rag_text_snippets)
 
 # ==============================================================================
-# TOOL ROUTING HELPERS (Web Search only when needed)
+# TOOL ROUTING HELPERS
 # ==============================================================================
-def needs_web_search(text, has_rag_context):
+def needs_web_search(text):
     t = (text or "").lower()
     gk_keywords = (
         "વડાપ્રધાન", "રાષ્ટ્રપતિ", "મુખ્યમંત્રી", "રાજ્યપાલ", "હાલના", "અત્યારના", "તાજેતર",
         "ચંદ્રયાન", "ઈસરો", "isro", "nasa", "ઓલિમ્પિક", "વિશ્વકપ", "વર્લ્ડ કપ", "ક્રિકેટ",
         "સમાચાર", "કરંટ", "current", "gk", "જનરલ નોલેજ", "શોધ કોણે કરી", "ક્યારે થયું", "રાજધાની", "ચલણ"
     )
-    if any(k in t for k in gk_keywords):
-        return True
-    return False
+    return any(k in t for k in gk_keywords)
 
 def get_quick_actions():
     return [
@@ -399,6 +447,9 @@ async def process_teacher_query(clean_q: str, elements: list):
         await cl.Message(content="⚠️ Environment Variables માં `GEMINI_API_KEY` દાખલ કરો.").send()
         return
 
+    # 0. ROMAN GUJARATI NE GUJARATI LIPI MA FERVO (Jethi PDF mathi sacho paath male)
+    guj_q = await asyncio.to_thread(normalize_query_to_gujarati, clean_q, api_keys)
+
     user_att_parts = []
     for el in elements:
         try:
@@ -413,16 +464,16 @@ async def process_teacher_query(clean_q: str, elements: list):
             pass
 
     syllabus_data = load_syllabus()
-    grade, subject, local_pdf_paths = resolve_grade_subject_and_pdfs(clean_q, syllabus_data)
+    grade, subject, local_pdf_paths = resolve_grade_subject_and_pdfs(guj_q, syllabus_data)
     has_image_att = len(user_att_parts) > 0
 
-    is_rojnishi_q = wants_rojnishi(clean_q)
-    rojnishi_ref = await asyncio.to_thread(load_teacher_reference_context, clean_q) if is_rojnishi_q else ""
+    is_rojnishi_q = wants_rojnishi(guj_q)
+    rojnishi_ref = await asyncio.to_thread(load_teacher_reference_context, guj_q) if is_rojnishi_q else ""
 
-    is_map_q = wants_map(clean_q) and not is_rojnishi_q
-    is_graph_q = (wants_graph(clean_q) or has_image_att) and not is_map_q and not is_rojnishi_q
-    math_svg_code = build_math_fraction_svg(clean_q) if (not is_map_q and not is_graph_q and not is_rojnishi_q) else None
-    is_drawing_q = wants_any_drawing_or_diagram(clean_q) and not is_map_q and not is_graph_q and not math_svg_code and not is_rojnishi_q
+    is_map_q = wants_map(guj_q) and not is_rojnishi_q
+    is_graph_q = (wants_graph(guj_q) or has_image_att) and not is_map_q and not is_rojnishi_q
+    math_svg_code = build_math_fraction_svg(guj_q) if (not is_map_q and not is_graph_q and not is_rojnishi_q) else None
+    is_drawing_q = wants_any_drawing_or_diagram(guj_q) and not is_map_q and not is_graph_q and not math_svg_code and not is_rojnishi_q
 
     recent_hist = "\n".join(f"{'વિદ્યાર્થી' if m['role']=='user' else 'શિક્ષક'}: {m['content']}" for m in messages[:-1][-3:])
 
@@ -430,29 +481,36 @@ async def process_teacher_query(clean_q: str, elements: list):
     book_page_parts, rag_text_context = [], ""
     if local_pdf_paths and not is_rojnishi_q and not is_map_q:
         book_page_parts, rag_text_context = await asyncio.to_thread(
-            search_textbook_rag, clean_q, local_pdf_paths, api_keys, 3
+            search_textbook_rag, guj_q, local_pdf_paths, 4
         )
 
     # 2. WEB SEARCH TOOL (માત્ર કરંટ અફેર્સ / GK માટે)
     active_tools = []
     used_tool_tag = ""
     if not is_rojnishi_q and not is_map_q and not is_graph_q and not book_page_parts:
-        if needs_web_search(clean_q, False):
+        if needs_web_search(guj_q):
             active_tools.append(types.Tool(google_search=types.GoogleSearch()))
             used_tool_tag = "🌐 *Google Web Search (તાજી માહિતી)*"
 
-    gen_config = types.GenerateContentConfig(tools=active_tools, temperature=0.2) if active_tools else types.GenerateContentConfig(temperature=0.2)
+    gen_config = types.GenerateContentConfig(tools=active_tools, temperature=0.1) if active_tools else types.GenerateContentConfig(temperature=0.1)
 
-    img_task = asyncio.create_task(generate_clean_drawing_async(clean_q, api_keys, get_cached_client, get_working_models_for_key)) if is_drawing_q else None
+    img_task = asyncio.create_task(generate_clean_drawing_async(guj_q, api_keys, get_cached_client, get_working_models_for_key)) if is_drawing_q else None
 
     visual_instruction = ""
     if rag_text_context:
         visual_instruction += (
-            "\n**કડક સૂચના (ગપ્પા મારવા નહીં):**\n"
-            "નીચે GCERT પાઠ્યપુસ્તકના અસલી પાનાંઓની ઈમેજ અને ટેક્સ્ટ આપેલ છે. ફક્ત આ પાઠ્યપુસ્તકની માહિતીના આધારે જ ૧૦૦% સચોટ જવાબ આપો. "
-            "પોતાની રીતે ખોટી કે કાલ્પનિક માહિતી (ગપ્પા) બિલકુલ ઉમેરવી નહીં અને જવાબમાં સંબંધિત પાના નંબરનો ઉલ્લેખ કરવો:\n"
+            "\n**કડક સૂચના (ગપ્પા મારવા બિલકુલ મનાઈ છે):**\n"
+            "નીચે GCERT પાઠ્યપુસ્તકના અસલી પાનાંઓની ઈમેજ અને ટેક્સ્ટ આપેલ છે. ફક્ત આ પાઠ્યપુસ્તકની વાર્તા, કવિતા કે પાઠની વિગતોના આધારે જ ૧૦૦% સચોટ જવાબ આપો. "
+            "જો પાઠમાં કોઈ વાર્તા કે પાત્રો હોય તો તેનો જ ઉલ્લેખ કરો — પોતાની રીતે વ્યાકરણ કે બહારના ગપ્પા બિલકુલ ઉમેરવા નહીં. જવાબમાં પુસ્તક અને પાના નંબરનો ઉલ્લેખ કરો:\n"
             f"{rag_text_context}\n"
         )
+    elif not is_rojnishi_q and not is_map_q and not is_graph_q and not used_tool_tag and not has_image_att:
+        visual_instruction += (
+            "\n**મહત્વની સૂચના:** આ પ્રશ્ન માટે પાઠ્યપુસ્તકનું ચોક્કસ પાનું મળ્યું નથી. "
+            "જો આ ગણિત કે વિજ્ઞાનનો સામાન્ય નિયમ/સૂત્ર હોય તો જ સાચો જવાબ આપો; પરંતુ જો કોઈ ચોક્કસ ગુજરાતી/હિન્દી/અંગ્રેજી પાઠ કે વાર્તા વિશે પૂછ્યું હોય અને તે તમારી પાસે ન હોય, "
+            "તો ગપ્પા મારવાને બદલે સ્પષ્ટ લખો: 'આ પાઠની વિગત હાલ ઉપલબ્ધ પાઠ્યપુસ્તકમાં મળી નથી. કૃપા કરીને ધોરણ અને વિષયનું નામ સ્પષ્ટ લખો (દા.ત., ધોરણ 5 ગુજરાતી - નામમાં શું છે).'\n"
+        )
+
     if is_graph_q:
         visual_instruction += (
             "\n**આલેખ (GRAPH) માટેની મહત્વની સૂચના:** જો પ્રશ્નમાં કે મોકલેલા ફોટોમાં કોઈ **આલેખ** હોય, તો જવાબની શરૂઆતમાં નીચે મુજબનો ```graph_json બ્લોક ફરજિયાત આપો (બધી સંખ્યા અંગ્રેજી અંકોમાં રાખો):\n"
@@ -487,7 +545,7 @@ async def process_teacher_query(clean_q: str, elements: list):
         "હંમેશા સાચો, તથ્યપૂર્ણ અને શુદ્ધ ગુજરાતીમાં મુદ્દાસર જવાબ આપો. કોઈપણ કાલ્પનિક માહિતી કે ગપ્પા મારવા નહીં."
         f"{visual_instruction}"
     )
-    prompt_text = f"{sys_prompt}\n\n{recent_hist}\nપ્રશ્ન: {clean_q}"
+    prompt_text = f"{sys_prompt}\n\n{recent_hist}\nપ્રશ્ન: {guj_q}"
 
     msg = cl.Message(content="")
     await msg.send()
@@ -520,7 +578,7 @@ async def process_teacher_query(clean_q: str, elements: list):
             except Exception as e:
                 last_err = e
                 if gen_config is not None and "tool" in str(e).lower():
-                    gen_config = types.GenerateContentConfig(temperature=0.2)
+                    gen_config = types.GenerateContentConfig(temperature=0.1)
                     used_tool_tag = ""
                     continue
                 if any(x in str(e) for x in ("429", "RESOURCE_EXHAUSTED", "API_KEY_INVALID")):
@@ -541,7 +599,7 @@ async def process_teacher_query(clean_q: str, elements: list):
 
     computed_map_bytes = None
     if is_map_q:
-        computed_map_bytes, clean_text = await asyncio.to_thread(extract_or_build_map_bytes, clean_text, True, clean_q)
+        computed_map_bytes, clean_text = await asyncio.to_thread(extract_or_build_map_bytes, clean_text, True, guj_q)
     else:
         clean_text = re.sub(r"```map_json[\s\S]*?```", "", clean_text)
 
