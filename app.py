@@ -3,6 +3,7 @@ import re
 import io
 import json
 import math
+import time
 import hashlib
 import asyncio
 from dotenv import load_dotenv
@@ -50,7 +51,8 @@ def auth_callback(username: str, password: str):
     ident = (username or "palaj@school.com").strip()
     return cl.User(identifier=ident, metadata={"role": "teacher"})
 
-ACTIVE_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
+# સૌથી વધુ ફ્રી લિમિટ ધરાવતા Lite મોડેલ્સ પ્રથમ રાખ્યા છે
+ACTIVE_MODELS = ["gemini-3.1-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash"]
 _CLIENT_CACHE = {}
 _KEY_MODELS_CACHE = {}
 _SYLLABUS_CACHE = None
@@ -65,7 +67,7 @@ def get_cached_client(api_key):
         _CLIENT_CACHE[api_key] = genai.Client(api_key=api_key)
     return _CLIENT_CACHE[api_key]
 
-def get_working_models_for_key(api_key, preferred_model="gemini-2.5-flash"):
+def get_working_models_for_key(api_key, preferred_model="gemini-3.1-flash-lite"):
     cache_key = (api_key, preferred_model)
     if cache_key in _KEY_MODELS_CACHE:
         return _KEY_MODELS_CACHE[cache_key]
@@ -80,7 +82,9 @@ def get_working_models_for_key(api_key, preferred_model="gemini-2.5-flash"):
     except Exception:
         pass
     base = discovered if discovered else list(ACTIVE_MODELS)
-    ordered = list(dict.fromkeys(([preferred_model] if preferred_model in base or not discovered else []) + base))
+    # Lite મોડેલ્સને પ્રાથમિકતા આપવા માટે સૉર્ટિંગ
+    lite_first = [m for m in base if "lite" in m.lower()] + [m for m in base if "lite" not in m.lower()]
+    ordered = list(dict.fromkeys(([preferred_model] if preferred_model in lite_first or not discovered else []) + lite_first))
     _KEY_MODELS_CACHE[cache_key] = ordered[:4]
     return _KEY_MODELS_CACHE[cache_key]
 
@@ -151,7 +155,6 @@ def resolve_grade_subject_and_pdfs(current_query, syllabus):
                         matched.append(path)
                 break
     elif subject and not grade:
-        # ધોરણ ન લખ્યું હોય તો માત્ર 1 જ મુખ્ય PDF લો જેથી API ક્વોટા ન વપરાય
         for g_key in ["ધોરણ 7", "ધોરણ 6", "ધોરણ 8", "ધોરણ 5", "ધોરણ 4", "ધોરણ 3"]:
             g_val = syllabus.get(g_key) or {}
             for _label, info in (g_val.get("subjects") or {}).items():
@@ -167,7 +170,7 @@ def resolve_grade_subject_and_pdfs(current_query, syllabus):
     return grade, subject, matched[:1]
 
 # ==============================================================================
-# VECTOR SEARCH / EMBEDDING RAG ENGINE (Gemini text-embedding-004 + Rate-Limit Safe)
+# VECTOR SEARCH / EMBEDDING RAG ENGINE (Gemini Embedding 1 + Rate-Limit Safe)
 # ==============================================================================
 def _cosine_similarity(v1, v2):
     if not v1 or not v2 or len(v1) != len(v2):
@@ -182,7 +185,7 @@ def _get_query_embedding(query_text, api_keys):
         try:
             client = get_cached_client(key)
             res = client.models.embed_content(
-                model="text-embedding-004",
+                model="gemini-embedding-001",
                 contents=query_text,
             )
             if res and res.embeddings:
@@ -226,7 +229,7 @@ def _get_or_build_pdf_vector_index(pdf_path, api_keys):
         return []
 
     indexed_chunks = []
-    batch_size = 20
+    batch_size = 25
     for start in range(0, len(pages_data), batch_size):
         batch = pages_data[start:start + batch_size]
         texts_to_embed = [item["embed_input"] for item in batch]
@@ -235,7 +238,7 @@ def _get_or_build_pdf_vector_index(pdf_path, api_keys):
             try:
                 client = get_cached_client(key)
                 res = client.models.embed_content(
-                    model="text-embedding-004",
+                    model="gemini-embedding-001",
                     contents=texts_to_embed,
                 )
                 if res and res.embeddings and len(res.embeddings) == len(batch):
@@ -247,11 +250,12 @@ def _get_or_build_pdf_vector_index(pdf_path, api_keys):
                             "embedding": emb.values,
                         })
                     embedded_ok = True
+                    # Rate limit (100 RPM) ન વટાવે તે માટે 1.5 સેકન્ડનો ગેપ
+                    time.sleep(1.5)
                     break
             except Exception:
                 continue
         if not embedded_ok:
-            # જો API ક્વોટા પૂરો હોય તો આગળ API કોલ બંધ કરી સીધું Local Text Index વાપરો
             for rem_item in pages_data[start:]:
                 indexed_chunks.append({
                     "pdf_path": abspath,
